@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모닝 증시 리포트 12.04</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 증권사 데일리 모닝노트처럼 간결하고 단정하게, 결론 먼저.
+   IDEA: 아침 데스크에 놓이는 한 장짜리 시황 브리핑지.
+   PICTURE: 미장·국장 지수 등락을 한눈에 보여주는 막대 보드(상단).
+   COLOUR and TYPE: 흰 바탕, 잉크 #101418, 노랑 #ffd84a는 핵심 수치 한 곳만; Manrope + Noto Sans KR.
+   LAYOUT: 지수 보드 → 한 줄 결론 → 미장/국장 → 큐리옥스 → 투자전략 → 일정 → 출처. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6670,#9aa6b2);--line:light-dark(#e3e7eb,#262d35);--card:light-dark(#f6f8fa,#171d24);--up:light-dark(#d12f2f,#ff6b6b);--dn:light-dark(#1f5fd1,#6ea2ff);--y:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Manrope",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(30px,4.4vw,48px)/1.1 "Manrope","Noto Sans KR",sans-serif;margin:0 0 10px;text-wrap:balance}
+h2{font:800 clamp(22px,2.6vw,30px)/1.2 "Manrope","Noto Sans KR",sans-serif;margin:0 0 14px;text-wrap:balance}
+h3{font-size:18px;margin:22px 0 8px}
+.meta{color:var(--mut);font-size:14px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 14px;border-radius:999px;background:var(--card)}
+.nav a:focus-visible{outline:2px solid var(--up)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:22px}
+.tile{background:var(--card);border-radius:14px;padding:18px}
+.tile.key{background:var(--y);color:#101418}
+.tile.key .meta{color:#3b3f44}
+.tile .n{font:800 clamp(26px,3vw,34px)/1.1 "Manrope",sans-serif;white-space:nowrap}
+.tile .c{font:700 16px "Manrope",sans-serif;white-space:nowrap}
+.tile.key .c{color:#b3001b}
+.bars{margin-top:24px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5em;align-items:center;gap:10px;font-size:14px}
+.bar .t{height:22px;background:var(--card);border-radius:6px;position:relative;overflow:hidden}
+.bar .f{position:absolute;top:0;bottom:0;left:50%;border-radius:4px}
+.bar .t::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--mut)}
+.bar b{text-align:right;font-family:Manrope,sans-serif;white-space:nowrap}
+.lead{font-size:clamp(17px,1.6vw,19px);max-width:70ch}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+ul{padding-left:1.2em;margin:8px 0}li{margin:6px 0;max-width:72ch}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700}
+td.r{text-align:right;white-space:nowrap}
+.alt{background:var(--card)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--line);white-space:nowrap}
+.tag.b{background:#d12f2f22;color:var(--up)}.tag.h{background:#8884;}.tag.s{background:#1f5fd122;color:var(--dn)}
+.note{font-size:13px;color:var(--mut);max-width:80ch}
+a{color:inherit}
+.src li{font-size:14px}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.bar{grid-template-columns:6em minmax(0,1fr) 4.4em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="nav" aria-label="섹션">
+  <a href="#summary">한눈에</a><a href="#us">미국 증시</a><a href="#kr">국내 증시</a><a href="#curiox">큐리옥스</a><a href="#strategy">투자전략</a><a href="#calendar">일정</a><a href="#sources">출처</a>
+</nav>
+
+<header class="band" id="summary"><div class="wrap">
+  <p class="meta">2026년 12월 4일(금) 아침 7시 · 12월 3일 마감 기준 모닝 리포트</p>
+  <h1>코스피 6일 연속 상승해 5,500 돌파, 미국은 고용지표 앞두고 혼조</h1>
+  <p class="lead">외국인·기관 쌍끌이로 코스피·코스닥이 3%대 급등했습니다. 뉴욕은 'AI가 암호체계를 무력화할 수 있다'는 우려에 빅테크·금융이 약했고 보안주·AMD·마이크론이 강했습니다. 미 10년물 금리가 5%를 넘은 상태에서 오늘 밤 11월 고용보고서와 다음 주 FOMC(12/8~9)가 단기 방향을 정합니다.</p>
+
+  <div class="board">
+    <div class="tile key"><div class="meta">코스피</div><div class="n">5,518.27</div><div class="c">▲169.41 (+3.17%)</div></div>
+    <div class="tile"><div class="meta">코스닥</div><div class="n">756.13</div><div class="c up">▲23.93 (+3.27%)</div></div>
+    <div class="tile"><div class="meta">원/달러 (15:30)</div><div class="n">1,321.3원</div><div class="c dn">▼4.9원</div></div>
+    <div class="tile"><div class="meta">미 10년물 금리</div><div class="n">5.06%</div><div class="c dn">▼1.2bp</div></div>
+  </div>
+
+  <div class="bars" id="bars" aria-label="주요 지수 등락률"></div>
+  <p class="note">막대는 전일 대비 등락률입니다. 가운데 선이 0%이며 최대 ±4% 범위로 그렸습니다.</p>
+</div></header>
+
+<section class="band alt" id="us"><div class="wrap">
+  <h2>미국 증시: 'AI 보안 쇼크'로 업종 차별화, 지수는 혼조</h2>
+  <div class="grid2">
+    <div>
+      <table class="stack"><thead><tr><th>지수 (12/3)</th><th>종가</th><th>등락</th></tr></thead><tbody>
+        <tr><td>다우존스</td><td class="r">51,156.87</td><td class="r dn">−100.45 (−0.20%)</td></tr>
+        <tr><td>S&amp;P 500</td><td class="r">7,405.98</td><td class="r up">+4.72 (+0.06%)</td></tr>
+        <tr><td>나스닥종합</td><td class="r">24,773.02</td><td class="r up">+84.01 (+0.34%)</td></tr>
+      </tbody></table>
+      <p class="note">다우는 7거래일 연속 상승을 마감했습니다.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">핵심 기사 요약</h3>
+      <ul>
+        <li><b>AI 암호 무력화 우려:</b> AI가 기존 암호화 체계를 무너뜨릴 수 있다는 우려에 대형 기술주·금융주가 약세였습니다.</li>
+        <li><b>보안주 급등:</b> 팔로알토네트웍스 +14.2% 등 사이버보안 종목이 강하게 올랐습니다.</li>
+        <li><b>반도체 엇갈림:</b> AMD +7.1%, 마이크론 +5.8%로 강했지만 엔비디아는 젠슨 황 청문회 여파로 약세(약 −3%)였습니다.</li>
+        <li><b>금리·고용:</b> 10년물 5.064%, 2년물 약 4.84%. 신규 실업수당 청구 18.1만 건으로 매우 낮아 노동시장이 식고는 있지만 무너지지는 않았다는 해석입니다. 10월 구인건수(JOLTS)도 773.9만 건으로 2년 만에 최고였습니다.</li>
+        <li><b>연준:</b> FOMC가 12월 8~9일 열립니다. 일부 보도는 시장이 0.25%p 인상 가능성을 높게 본다고 전했지만, 단일 출처라 확인이 필요합니다.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="kr"><div class="wrap">
+  <h2>국내 증시: 외국인·기관 쌍끌이에 '20만 전자' 탈환</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li><b>코스피</b> 5,518.27 (+3.17%) — 6거래일 연속 상승, 5,500선 안착. 삼성전자는 20만 원을 되찾았습니다.</li>
+        <li><b>코스닥</b> 756.13 (+3.27%) — 외국인 2,101억 원, 기관 1,534억 원 순매수.</li>
+        <li><b>수급:</b> 두 시장 모두 외국인·기관 순매수, 개인 순매도. 외국인은 6거래일째 순매수 중입니다.</li>
+        <li><b>거래대금:</b> 약 17조 8,970억 원(장후 잠정치).</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">강했던 업종·종목</h3>
+      <ul>
+        <li><b>반도체:</b> 대형주와 소부장 동반 강세 — 심텍 +5.87%, 리노공업 +5.04%, 주성엔지니어링 +3.56%.</li>
+        <li><b>방산·전력설비:</b> 외국인 매수와 함께 급등.</li>
+        <li><b>2차전지:</b> 에코프로비엠 +4.38%, 에코프로 +3.45%.</li>
+        <li><b>외환·원자재:</b> 원/달러 1,321.3원(−4.9원), 국제 금 온스당 3,658.56달러(−0.13%).</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">장중 기사와 마감 기사의 수치가 섞여 있어 공식 종가는 한국거래소 자료로 다시 확인하시길 권합니다. 국제유가·비트코인 마감치는 오늘 확인된 출처가 없어 넣지 않았습니다.</p>
+</div></section>
+
+<section class="band alt" id="curiox"><div class="wrap">
+  <h2>큐리옥스바이오시스템즈(445680): 229억 CB 납입 앞두고 주가 약세</h2>
+  <div class="grid2">
+    <div>
+      <h3 style="margin-top:0">최근 기사 요약</h3>
+      <ul>
+        <li><b>주가:</b> 11월 30일 종가 50,400원 대비 3거래일간 13.1% 하락(약 43,800원). 앞서 하루 21.75% 급락해 46,400원에 마감한 날도 있었으며, 당시 확인된 악재 공시는 없었다고 보도됐습니다.</li>
+        <li><b>전환사채(11/27 공시):</b> 제2회 사모 CB 229억 원, 전환가 49,904원, 리픽싱 하한 34,933원, 표면 0%·만기 연복리 2%, 만기 2031년 12월 11일. 전환 시 45만 8,881주(발행주식의 2.59%). 청약 12월 7일, 납입 12월 11일. 인수자는 루하플로우제2호 PE, KB마크플로우크레딧 PE, 한양증권 등. 자금은 신제품 마케팅·연구·운영에 씁니다.</li>
+        <li><b>중국 수주:</b> 중국 연구중심 대학에 세포 세척 자동화 장비 'Pluto ALPHA' 10대 공급(11/20 체결). 김남용 대표는 내년 중국 명문대로 확대하겠다고 밝혔습니다.</li>
+        <li><b>실적:</b> 3분기 매출 약 14.9억 원(전년 대비 +7.7%), 영업손실 약 40억 원으로 적자가 커졌습니다.</li>
+        <li><b>지배구조:</b> 최대주주 김남용 대표 측 지분 17.84%(4월 기준).</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">해석과 대응</h3>
+      <table class="stack"><thead><tr><th>항목</th><th>판단</th></tr></thead><tbody>
+        <tr><td>단기 수급</td><td>현재가(약 4.4만 원)가 전환가(49,904원)보다 낮아, 약세가 이어지면 전환가가 하한 34,933원 쪽으로 조정될 수 있습니다. 납입일(12/11)까지 오버행 부담이 큽니다.</td></tr>
+        <tr><td>펀더멘털</td><td>중국 대학 수주로 해외 레퍼런스는 늘고 있지만 분기 매출 15억 원 수준에 적자가 커지고 있어, 매출 성장 확인이 먼저입니다.</td></tr>
+        <tr><td>의견</td><td><span class="tag h">관망 · 분할 접근</span> 신규 매수는 CB 납입 완료와 리픽싱 여부를 확인한 뒤 3~4회로 나눠 접근하세요. 보유 중이라면 4만 원 전후 지지 여부를 보고 비중을 관리하세요.</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="strategy"><div class="wrap">
+  <h2>투자 방향: 급등 뒤에는 추격보다 눌림 매수, FOMC 전 현금 20~30%</h2>
+  <p class="lead">코스피가 6일간 쉬지 않고 올랐고, 미 금리는 5%대입니다. 오늘 밤 고용지표가 강하면 금리 인상 우려로 차익실현이 나올 수 있습니다. 주도주는 들고 가되 새로 사는 것은 나눠서 하세요.</p>
+  <div class="scroll">
+  <table class="stack"><thead><tr><th>구분</th><th>종목·섹터</th><th>의견</th><th>근거</th></tr></thead><tbody>
+    <tr><td>국장</td><td>삼성전자 · SK하이닉스</td><td><span class="tag b">비중 유지 · 눌림 매수</span></td><td>외국인 6일 연속 순매수의 중심. 단기 과열이니 급등일 추격은 피하세요.</td></tr>
+    <tr><td>국장</td><td>반도체 소부장 (리노공업 · 심텍 등)</td><td><span class="tag b">분할 매수</span></td><td>대형주 강세가 소부장으로 번지는 흐름입니다.</td></tr>
+    <tr><td>국장</td><td>방산 · 전력설비</td><td><span class="tag b">보유</span></td><td>수주 모멘텀이 이어지고 외국인 매수가 동반됐습니다.</td></tr>
+    <tr><td>국장</td><td>2차전지 (에코프로 계열)</td><td><span class="tag h">단기 트레이딩</span></td><td>반등은 나왔지만 업황 회복은 아직 확인 단계입니다.</td></tr>
+    <tr><td>미장</td><td>사이버보안 (팔로알토 · 크라우드스트라이크 등)</td><td><span class="tag b">관심 · 눌림 매수</span></td><td>'AI 보안 위협'이 새 테마로 떴습니다. 하루 14% 급등 직후라 추격은 금물입니다.</td></tr>
+    <tr><td>미장</td><td>AMD · 마이크론</td><td><span class="tag h">보유</span></td><td>AI 반도체 내 순환매로 강세. 고용지표 뒤 변동성에 대비하세요.</td></tr>
+    <tr><td>미장</td><td>엔비디아 · 빅테크</td><td><span class="tag h">중립</span></td><td>청문회 이슈와 AI 보안 우려로 단기 약세. 장기 보유자는 유지.</td></tr>
+    <tr><td>공통</td><td>현금 · 단기채</td><td><span class="tag s">20~30%</span></td><td>10년물 5% 이상, FOMC 결과 전까지 완충용.</td></tr>
+  </tbody></table>
+  </div>
+  <h3>오늘의 체크포인트</h3>
+  <ul>
+    <li>오늘 밤 22:30(한국시간) 미국 11월 고용보고서: 예상보다 강하면 금리 상승·성장주 부담, 약하면 안도 랠리.</li>
+    <li>외국인 순매수가 7일째로 이어지는지: 국장 단기 방향의 핵심 변수입니다.</li>
+    <li>원/달러 1,320원대 안정 여부: 원화 강세는 외국인 수급에 우호적입니다.</li>
+  </ul>
+  <p class="note">이 리포트는 공개 기사를 요약한 참고 자료이며 투자 권유가 아닙니다. 매매 판단과 책임은 투자자 본인에게 있습니다.</p>
+</div></section>
+
+<section class="band alt" id="calendar"><div class="wrap">
+  <h2>이번 주·다음 주 일정</h2>
+  <table class="stack"><thead><tr><th>날짜</th><th>일정</th><th>왜 중요한가</th></tr></thead><tbody>
+    <tr><td>12/4(금) 밤</td><td>미국 11월 고용보고서</td><td>FOMC 직전 마지막 대형 지표</td></tr>
+    <tr><td>12/7(월)</td><td>큐리옥스 CB 청약</td><td>오버행·리픽싱 이슈</td></tr>
+    <tr><td>12/8~9</td><td>미국 FOMC (결과는 한국시간 12/10 새벽)</td><td>금리 방향, 10년물 5% 지속 여부</td></tr>
+    <tr><td>12/11(금)</td><td>큐리옥스 CB 납입</td><td>납입 완료 뒤 수급 불확실성 해소 여부</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+  <h2>출처</h2>
+  <ul class="src">
+    <li><a href="https://www.ajunews.com/view/20261204071416536">아주경제 — 뉴욕증시 마감, AI發 보안 우려에 혼조</a></li>
+    <li><a href="https://view.asiae.co.kr/article/2026120406101654669">아시아경제 — 뉴욕증시 혼조 마감</a></li>
+    <li><a href="https://m.news.nate.com/view/20261204n03776">네이트 — 엔비디아 약세·보안주 급등 속 혼조</a></li>
+    <li><a href="https://finimize.com/content/treasury-yields-hold-near-flat-as-jobs-report-looms">Finimize — 고용보고서 앞둔 국채금리</a></li>
+    <li><a href="https://particle.news/story/10-year-treasury-yield-stays-above-5-ahead-of-us-jobs-report-and-fed-meeting">Particle — 10년물 5% 유지, 고용·FOMC 대기</a></li>
+    <li><a href="https://m.news.nate.com/view/20261203n28639">네이트 — 코스피 5518에 마감</a></li>
+    <li><a href="https://www.businesskorea.co.kr/news/articleView.html?idxno=282853">비즈니스코리아 — 코스피 6거래일 연속 상승, '20만 전자' 탈환</a></li>
+    <li><a href="https://www.newspim.com/news/view/20261203000940">뉴스핌 — 외국인·기관 쌍끌이에 코스피 5500 탈환</a></li>
+    <li><a href="https://www.senmoney.co.kr/news/articleView.html?idxno=39069">센머니 — 코스닥 3%대 급등 마감</a></li>
+    <li><a href="https://judal.co.kr/?category=stock&amp;idx=5134&amp;view=talkV">주달 — 12.3 한국장 마감</a></li>
+    <li><a href="https://www.snmnews.com/news/articleView.html?idxno=578278">철강금속신문 — 12월 3일 원/달러 환율</a></li>
+    <li><a href="https://www.thekorean.today/62686">코리안투데이 — 12월 3일 금값</a></li>
+    <li><a href="https://www.vegannews.co.kr/news/article.html?no=415888">비건뉴스 — 큐리옥스 3거래일간 13.1% 하락</a></li>
+    <li><a href="https://news.jkn.co.kr/post/1091369">재경일보 — 큐리옥스 21.75% 내린 46,400원 마감</a></li>
+    <li><a href="https://www.sisamagazine.co.kr/article/1000000001175">시사매거진 — 큐리옥스 229억 원 전환사채</a></li>
+    <li><a href="https://www.vegannews.co.kr/news/article.html?no=413538">비건뉴스 — 큐리옥스 229억 원 사모 CB 발행</a></li>
+    <li><a href="https://www.newspim.com/news/view/20261123000062">뉴스핌 — 큐리옥스, 중국 대학에 Pluto ALPHA 10대 공급</a></li>
+    <li><a href="https://www.google.com/finance/quote/445680:KOSDAQ?hl=ko">Google Finance — 큐리옥스 시세·실적</a></li>
+  </ul>
+</div></section>
+
+<script>
+{
+  const idx=[["코스피",3.17],["코스닥",3.27],["나스닥",0.34],["S&P 500",0.06],["다우",-0.20]];
+  const max=4;
+  document.getElementById('bars').innerHTML=idx.map(([n,v])=>{
+    const w=Math.min(Math.abs(v)/max*50,50);
+    const pos=v>=0?`left:50%;width:${w}%;background:var(--up)`:`left:${50-w}%;width:${w}%;background:var(--dn)`;
+    return `<div class="bar"><span>${n.replace(/&/g,'&amp;')}</span><div class="t"><div class="f" style="${pos}"></div></div><b class="${v>=0?'up':'dn'}">${v>0?'+':''}${v.toFixed(2)}%</b></div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
